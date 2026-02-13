@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Photo Sections */
+        .photo-section {
+            height: 100vh;
+            width: 100vw;
+            position: relative;
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            overflow: hidden;
+        }
+
+        .photo-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        /* Dark overlay for better text readability */
+        .photo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom,
+                    rgba(0, 0, 0, 0.1) 0%,
+                    rgba(0, 0, 0, 0.3) 100%);
+            z-index: 1;
+        }
+
+        /* Caption styling */
+        .caption {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            padding: 0 20px;
+        }
+
+        .caption-text {
+            color: white;
+            font-size: 18px;
+            line-height: 1.6;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .photo-section.visible .caption-text {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Fade-in effect for images */
+        .photo-section img {
+            opacity: 0;
+            transform: scale(1.1);
+            transition: opacity 1.2s ease, transform 1.2s ease;
+        }
+
+        .photo-section.visible img {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* Proposal Section */
+        .proposal-section {
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        .proposal-section::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.3), transparent);
+            border-radius: 50%;
+            top: -100px;
+            right: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .proposal-section::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent);
+            border-radius: 50%;
+            bottom: -80px;
+            left: -80px;
+            animation: float 6s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-20px, 20px);
+            }
+        }
+
+        .proposal-content {
+            max-width: 500px;
+            text-align: center;
+            z-index: 1;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease 0.3s, transform 1s ease 0.3s;
+        }
+
+        .proposal-section.visible .proposal-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .love-message {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 40px;
+            padding: 0 20px;
+            font-weight: 300;
+        }
+
+        .proposal-question {
+            font-size: 24px;
+            font-weight: 600;
+            color: #d63447;
+            margin-bottom: 50px;
+            line-height: 1.5;
+            padding: 0 20px;
+        }
+
+        /* Yes Button */
+        .yes-button {
+            background: linear-gradient(135deg, #ff6b9d 0%, #c06c84 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 20px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(214, 52, 71, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .yes-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .yes-button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .yes-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(214, 52, 71, 0.4);
+        }
+
+        .yes-button:active {
+            transform: translateY(-1px);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Celebration overlay */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(255, 182, 193, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .celebration.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .celebration-message {
+            text-align: center;
+            color: white;
+            font-size: 32px;
+            font-weight: 700;
+            animation: celebrateText 1s ease-out;
+        }
+
+        @keyframes celebrateText {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.2);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Hearts animation */
+        .heart {
+            position: absolute;
+            font-size: 30px;
+            animation: floatHeart 4s ease-in forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatHeart {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            animation: bounce 2s infinite;
+        }
+
+        .scroll-arrow {
+            width: 30px;
+            height: 30px;
+            border-left: 2px solid white;
+            border-bottom: 2px solid white;
+            transform: rotate(-45deg);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            40% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+
+            60% {
+                transform: translateX(-50%) translateY(-5px);
+            }
+        }
+
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            .caption-text {
+                font-size: 16px;
+            }
+
+            .love-message {
+                font-size: 16px;
+            }
+
+            .proposal-question {
+                font-size: 20px;
+            }
+
+            .yes-button {
+                padding: 16px 50px;
+                font-size: 18px;
+            }
+
+            .celebration-message {
+                font-size: 24px;
+                padding: 0 20px;
+            }
+        }
+
+        /* Landscape mobile */
+        @media (max-height: 500px) {
+            .proposal-section {
+                padding: 20px;
+            }
+
+            .love-message {
+                font-size: 14px;
+                margin-bottom: 20px;
+            }
+
+            .proposal-question {
+                font-size: 18px;
+                margin-bottom: 30px;
+            }
+
+            .yes-button {
+                padding: 12px 40px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Photo Section 1 -->
+    <section class="photo-section" data-section="1">
+        <img src="1.jpeg" alt="Memory 1">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">Aap kuch bhi pehno, hamesha khoobsurat lagti ho —
+                par meri personal favorite aap saree me hi ho.
+            </p>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <!-- Photo Section 2 -->
+    <section class="photo-section" data-section="2">
+        <img src="2.jpeg" alt="Memory 2">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">The best smile i have in my life...hmesa aise hi khush rahunga...hmesa aise hi smile
+                krogi</p>
+        </div>
+    </section>
+
+    <!-- Photo Section 3 -->
+    <section class="photo-section" data-section="3">
+        <img src="3.jpeg" alt="Memory 3">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">Dekho nn kitne achhe lgte hain hum dono jaan</p>
+        </div>
+    </section>
+
+    <!-- Photo Section 4 -->
+    <section class="photo-section" data-section="4">
+        <img src="4.jpeg" alt="Memory 4">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">Again wahi smile...Hum dono thake huye hain sach me?</p>
+        </div>
+    </section>
+
+    <!-- Photo Section 5 -->
+    <section class="photo-section" data-section="5">
+        <img src="5.jpeg" alt="Memory 5">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">Hmesa aise hi mere paas baithna bilkul mere bagal me</p>
+        </div>
+    </section>
+    <section class="photo-section" data-section="5">
+        <img src="6.jpeg" alt="Memory 5">
+        <div class="photo-overlay"></div>
+        <div class="caption">
+            <p class="caption-text">Meri laado...bahut pyari ho isiliye to sabki dulari ho.</p>
+        </div>
+    </section>
+
+    <!-- Proposal Section -->
+    <section class="proposal-section">
+        <div class="proposal-content">
+            <p class="love-message">
+                Dekh liye sara photo?.
+                Dekhe khudko mere sath?.
+                Kaisa lgaa?
+                Hmesa puchhti ho nn ki kyu pyar krte ho mujhse itna?
+                Hmesa bolti ho nn ki "mai" hi kyu?
+                Ye sbb ka answer simple hai Damini...
+                App khud ko mere nazar se dekh ke feel kro...
+                Socho tum mere sath kaise hasti ho, kaise rahti ho, kaise baat krti ho,
+                kaise choti-choti baaton pe khush ho jaati ho,
+                kaise bina koshish kiye mera din better bana deti ho,
+                kaise meri tension samajh leti ho bina bole,
+                aur kaise sirf tumhara saath hone se sab kuch thoda easy lagne lagta hai,
+                Damini aur bhi bahut kuchh hai ho hum kehna chahte hain aapse...prr sach me words nhi aa rha....
+                Bas itna jaan lo ki tum meri jaan, meri jahan, meri laado, meri motu,
+                meri sabse badi khushi ho,
+                mera sukoon ho,
+                mera ghar jaisa ehsaas ho,
+                aur wo wajah ho jiske bina meri duniya adhuri lagti hai.
+
+                Tumhare saath waqt ka pata hi nahi chalta,
+                aur tumhare bina sab kuch thoda sa khali lagta hai.
+                Tum meri aadat bhi ho aur meri zarurat bhi,
+                meri har smile ke peeche ka reason bhi ho.
+
+                Main perfect nahi hoon,
+                par tumhare saath rehkar better banna chahta hoon,
+                har din, thoda-thoda.
+                Aur bas itna chahta hoon ki
+                ye jo humara saath hai,
+                ye hamesha aise hi bana rahe.
+
+                Hn ek baat aur tum meri mandir ho...
+                Abb rahne deta hu jada typing krne ka mnn nhi hai...
+
+
+
+
+            </p>
+            <p class="proposal-question">
+                Kya aap meri lifetime lifeline banna chahogi? ❤️
+            </p>
+            <button class="yes-button" id="yesButton">
+                Yes! 💕
+            </button>
+        </div>
+    </section>
+
+    <!-- Celebration Overlay -->
+    <div class="celebration" id="celebration">
+        <div class="celebration-message">
+            🎉 Yayyy! You made me the happiest! ❤️
+        </div>
+    </div>
+
+    <script>
+        // Intersection Observer for scroll animations
+        const observerOptions = {
+            threshold: 0.5,
+            rootMargin: '0px'
+        };
+
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+
+                    // Hide scroll indicator after first section
+                    if (entry.target.dataset.section !== '1') {
+                        const indicator = document.querySelector('.scroll-indicator');
+                        if (indicator) {
+                            indicator.style.opacity = '0';
+                        }
+                    }
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections
+        document.querySelectorAll('.photo-section, .proposal-section').forEach(section => {
+            sectionObserver.observe(section);
+        });
+
+        // Show first section immediately
+        const firstSection = document.querySelector('.photo-section[data-section="1"]');
+        if (firstSection) {
+            firstSection.classList.add('visible');
+        }
+
+        // Yes button functionality
+        const yesButton = document.getElementById('yesButton');
+        const celebration = document.getElementById('celebration');
+
+        yesButton.addEventListener('click', () => {
+            // Show celebration overlay
+            celebration.classList.add('show');
+
+            // Create floating hearts
+            createHearts();
+
+            // Optional: Vibrate on mobile
+            if (navigator.vibrate) {
+                navigator.vibrate([200, 100, 200]);
+            }
+        });
+
+        // Create floating hearts animation
+        function createHearts() {
+            const heartEmojis = ['❤️', '💕', '💖', '💗', '💓', '💝'];
+
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = '100vh';
+                    heart.style.animationDelay = Math.random() * 0.5 + 's';
+                    celebration.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 4000);
+                }, i * 100);
+            }
+        }
+
+        // Prevent horizontal scroll
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchmove', (e) => {
+            const touchEndX = e.touches[0].clientX;
+            const diff = touchStartX - touchEndX;
+
+            // Prevent horizontal swipe
+            if (Math.abs(diff) > 10) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Smooth scroll polyfill for older browsers
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Preload images for better performance
+        window.addEventListener('load', () => {
+            const images = document.querySelectorAll('.photo-section img');
+            images.forEach(img => {
+                const newImg = new Image();
+                newImg.src = img.src;
+            });
+        });
+    </script>
+</body>
+
+</html>
